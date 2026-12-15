@@ -1,0 +1,22 @@
+manifestVersion: 1
+name: "@dougschaefer/ninjaone"
+version: "2026.12.14.1"
+description: "Read and drive a NinjaOne (NinjaRMM) tenant over the NinjaOne Public API v2. List organizations and locations, generate agent installers bound to one organization and location (stored as a vault-held sensitive field), list and search devices with an exact-name enrollment check, approve or reject pending devices, sweep the whole fleet's services and installed software for a pattern in one call, and read a device's activity log including script output. A one-time OAuth authorization-code sign-in lets it run library scripts as the signed-in user, and runPowerShell runs any local PowerShell file through a generic runner script with SHA256 verification, redacted secret arguments and chunked staging for large payloads. An authenticated passthrough reaches the rest of the API."
+license: MIT
+repository: https://github.com/dougschaefer6/swamp-ninjaone
+additionalFiles:
+  - README.md
+  - LICENSE.txt
+labels:
+  - ninjaone
+  - ninjarmm
+  - rmm
+  - endpoint-management
+  - msp
+  - rest
+models:
+  - ninjaone/ninjaone.ts
+
+# Resolve models, workflows and skills relative to this manifest (repo-root layout).
+paths:
+  base: manifest

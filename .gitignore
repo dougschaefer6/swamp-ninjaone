@@ -1,0 +1,4 @@
+.swamp/
+*.secret
+node_modules/
+*.tgz
