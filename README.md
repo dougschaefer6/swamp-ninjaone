@@ -15,6 +15,9 @@ record of exactly what was sent.
 
 ## Installation
 
+The extension is published to the swamp registry, so a single pull installs both
+the model type and its methods into your repository:
+
 ```bash
 swamp extension pull @dougschaefer/ninjaone
 ```
@@ -61,11 +64,15 @@ swamp vault create local_encryption ninjaone
 
 ### Global arguments
 
+Every instance takes the arguments below. Only `clientId` and `clientSecret`
+have no default, and both are sensitive, so wire them from a vault as shown
+above rather than passing literal values:
+
 | Argument           | Default                                        | Purpose                                                         |
 | ------------------ | ---------------------------------------------- | --------------------------------------------------------------- |
 | `baseUrl`          | `https://app.ninjarmm.com`                     | Regional instance URL                                           |
-| `clientId`         | —                                              | API client id (sensitive; from vault)                           |
-| `clientSecret`     | —                                              | API client secret (sensitive; from vault)                       |
+| `clientId`         | none                                           | API client id (sensitive; from vault)                           |
+| `clientSecret`     | none                                           | API client secret (sensitive; from vault)                       |
 | `scope`            | `monitoring management`                        | Scopes for the client-credentials token used by reads           |
 | `userScope`        | `monitoring management control offline_access` | Scopes for the signed-in user token used to run scripts         |
 | `redirectUri`      | `http://localhost:8765/callback`               | Must match the client app; `authorizeUser` listens on it        |
@@ -74,6 +81,11 @@ swamp vault create local_encryption ninjaone
 
 ## Methods
 
+The methods fall into three groups: organization, installer and device-approval
+methods for enrollment, device and inventory reads for triage, and the user-authorized
+methods that run scripts on endpoints. `apiRequest` covers any endpoint the
+others do not wrap.
+
 | Method              | What it does                                                                                                           |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `listOrganizations` | Every organization with its locations in one call. The cheapest test that the client works.                            |
@@ -81,7 +93,7 @@ swamp vault create local_encryption ninjaone
 | `generateInstaller` | Mints an agent installer for one organization + location and stores the URL as a sensitive field.                      |
 | `checkInstaller`    | Re-tests a stored installer URL with a 1-byte ranged GET; records the status, the link's age and a URL fingerprint.    |
 | `listDevices`       | Every device, paged to the end, optionally scoped to an organization or a device filter (`df`).                        |
-| `findDevice`        | The API's free-text device search, optionally narrowed to an exact system name — the "did it enroll?" check.           |
+| `findDevice`        | The API's free-text device search, optionally narrowed to an exact system name; this is the "did it enroll?" check.  |
 | `getDevice`         | One device's full record.                                                                                              |
 | `approveDevices`    | Approves or rejects devices waiting in an organization whose approval mode is MANUAL.                                  |
 | `searchServices`    | Tenant-wide Windows service sweep: every service row matching a regex, joined to device names.                         |
@@ -115,7 +127,7 @@ In a workflow, a later step reads the installer URL through CEL, for example
 `${{ data.latest("ninjaone", "org5-loc7-windows-msi").attributes.url }}`, and
 swamp resolves it from the vault at run time.
 
-Watch services, not just software. An application that removes its own
+Watch services as well as software. An application that removes its own
 Add/Remove Programs entry disappears from the software inventory while its
 service keeps running, so I run both sweeps together.
 
